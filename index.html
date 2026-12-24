@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#c7c9d1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Wildwake</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231c8f8c'/><path d='M16 6c7 6 7 14 0 20C9 20 9 12 16 6z' fill='%23ffcc52'/></svg>">
 <meta name="description" content="Fly over an endless dead world and watch it burst into life behind you.">
@@ -12,30 +16,56 @@
 <meta property="og:url" content="https://dri94.github.io/wildwake/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  html, body { margin: 0; height: 100%; background: #c7c9d1; overflow: hidden; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+  html, body { margin: 0; height: 100%; background: #c7c9d1; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; position: fixed; inset: 0; }
+  #insets { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; display: block; outline: none; }
   #load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; background: #c7c9d1; color: #34384a; font: 500 17px/1.4 ui-rounded, system-ui, sans-serif; transition: opacity .6s; }
   #load h1 { margin: 0; font: 400 clamp(44px, 9vw, 104px)/1 Marcellus, Optima, Georgia, serif; letter-spacing: .08em; }
   #bar { width: min(420px, 70vw); height: 12px; border-radius: 6px; background: #a9acb8; overflow: hidden; }
+  #again { display: none; font: inherit; padding: 14px 34px; border: 0; border-radius: 12px; background: #ffcc52; color: #241a0a; }
   #fill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #1c8f8c, #f0816b 55%, #ffcc52); transition: width .25s; }
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
-<div id="load"><h1>WILDWAKE</h1><div id="bar"><div id="fill"></div></div><div id="note">Loading the world</div></div>
-<script src="Build/b9b524d10e658c101c257797af8960ce.loader.js"></script>
+<div id="insets"></div>
+<div id="load"><h1>WILDWAKE</h1><div id="bar"><div id="fill"></div></div><div id="note">Loading the world</div><button id="again" onclick="location.reload()">Reload</button></div>
 <script>
+  var desktop = { loader: 'da1c37df72cdccaf778a9234598ddf68.loader.js', data: 'a65758e3bdc86196a4b66f5245213787.data.unityweb', framework: '2143ee4283e26fd5915c2d08554acb66.framework.js.unityweb', code: '45073f514c7e35592d49f08efbb77046.wasm.unityweb' };
+  var phone = { loader: 'da1c37df72cdccaf778a9234598ddf68.loader.js', data: 'e00bc769c276f3adcdc99bfa426b18b1.data.unityweb', framework: '2143ee4283e26fd5915c2d08554acb66.framework.js.unityweb', code: '45073f514c7e35592d49f08efbb77046.wasm.unityweb' }; // filled in by Tools/make_site.py
+  var gl = document.createElement('canvas').getContext('webgl2');
+  var files = phone && gl && !gl.getExtension('WEBGL_compressed_texture_s3tc') ? phone : desktop;
+  ['touchmove', 'gesturestart', 'contextmenu', 'dblclick'].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
   var canvas = document.getElementById('unity-canvas'), load = document.getElementById('load');
+  // One short message and a way out, whatever went wrong.
+  function fail(reason) {
+    console.warn(reason);
+    document.body.appendChild(load);
+    load.style.opacity = 1;
+    document.getElementById('bar').style.display = 'none';
+    document.getElementById('note').textContent = 'The game stopped. Closing other tabs can help.';
+    document.getElementById('again').style.display = 'block';
+  }
+  canvas.addEventListener('webglcontextlost', function () { fail('graphics context lost'); });
+  var script = document.createElement('script');
+  script.src = 'Build/' + files.loader;
+  script.onload = function () {
   createUnityInstance(canvas, {
-    dataUrl: 'Build/c5c28c7ca789ba6378cf7f7c16d6dde9.data.unityweb',
-    frameworkUrl: 'Build/f4f099ed08918f98dd600d0ad7aeef4d.framework.js.unityweb',
-    codeUrl: 'Build/ae9a8ebd5c61ad88e65174af0d794b65.wasm.unityweb',
+    dataUrl: 'Build/' + files.data,
+    frameworkUrl: 'Build/' + files.framework,
+    codeUrl: 'Build/' + files.code,
     streamingAssetsUrl: 'StreamingAssets',
     companyName: 'Wildwake', productName: 'Wildwake', productVersion: '0.1.0',
-    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 2 : 1.5)
   }, function (p) { document.getElementById('fill').style.width = Math.round(p * 100) + '%'; })
   .then(function (game) { window.game = game; load.style.opacity = 0; setTimeout(function () { load.remove(); }, 650); canvas.focus(); })
-  .catch(function (e) { document.getElementById('note').textContent = 'This browser could not start the game: ' + e; });
+  .catch(function (e) { fail(String(e)); });
+  };
+  if (gl) document.body.appendChild(script);
+  else document.getElementById('note').textContent = 'This game needs WebGL 2. Please try a newer browser.';
 </script>
 </body>
 </html>
