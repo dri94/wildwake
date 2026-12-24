@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildwake</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231c8f8c'/><path d='M16 6c7 6 7 14 0 20C9 20 9 12 16 6z' fill='%23ffcc52'/></svg>">
+<meta name="description" content="Fly over an endless dead world and watch it burst into life behind you.">
+<meta property="og:title" content="Wildwake">
+<meta property="og:description" content="Fly over an endless dead world and watch it burst into life around you.">
+<meta property="og:image" content="https://dri94.github.io/wildwake/preview.jpg">
+<meta property="og:url" content="https://dri94.github.io/wildwake/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  html, body { margin: 0; height: 100%; background: #c7c9d1; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+  #load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; background: #c7c9d1; color: #34384a; font: 500 17px/1.4 ui-rounded, system-ui, sans-serif; transition: opacity .6s; }
+  #load h1 { margin: 0; font: 400 clamp(44px, 9vw, 104px)/1 Marcellus, Optima, Georgia, serif; letter-spacing: .08em; }
+  #bar { width: min(420px, 70vw); height: 12px; border-radius: 6px; background: #a9acb8; overflow: hidden; }
+  #fill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #1c8f8c, #f0816b 55%, #ffcc52); transition: width .25s; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><h1>WILDWAKE</h1><div id="bar"><div id="fill"></div></div><div id="note">Loading the world</div></div>
+<script src="Build/b9b524d10e658c101c257797af8960ce.loader.js"></script>
+<script>
+  var canvas = document.getElementById('unity-canvas'), load = document.getElementById('load');
+  createUnityInstance(canvas, {
+    dataUrl: 'Build/c5c28c7ca789ba6378cf7f7c16d6dde9.data.unityweb',
+    frameworkUrl: 'Build/f4f099ed08918f98dd600d0ad7aeef4d.framework.js.unityweb',
+    codeUrl: 'Build/ae9a8ebd5c61ad88e65174af0d794b65.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Wildwake', productName: 'Wildwake', productVersion: '0.1.0',
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+  }, function (p) { document.getElementById('fill').style.width = Math.round(p * 100) + '%'; })
+  .then(function (game) { window.game = game; load.style.opacity = 0; setTimeout(function () { load.remove(); }, 650); canvas.focus(); })
+  .catch(function (e) { document.getElementById('note').textContent = 'This browser could not start the game: ' + e; });
+</script>
+</body>
+</html>
